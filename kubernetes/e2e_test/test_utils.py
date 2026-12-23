@@ -675,6 +675,18 @@ class TestUtils(unittest.TestCase):
 
 class TestUtilsUnitTests(unittest.TestCase):
 
+    def test_parse_quantity_uses_the_decimal_form_of_a_float(self):
+        # Decimal(0.3) is the binary fraction 0.2999999999999999888977697537,
+        # so a float is read through its shortest decimal form.
+        self.assertEqual(quantity.parse_quantity(0.3), Decimal("0.3"))
+        self.assertEqual(quantity.parse_quantity(0.1), Decimal("0.1"))
+        self.assertEqual(quantity.parse_quantity(2.5), Decimal("2.5"))
+
+    def test_parse_quantity_rejects_bool(self):
+        # bool is a subclass of int; True is not a quantity of 1.
+        for value in (True, False):
+            self.assertRaises(ValueError, lambda: quantity.parse_quantity(value))
+
     def test_parse_quantity(self):
         # == trivial returns ==
         self.assertEqual(quantity.parse_quantity(Decimal(1)), Decimal(1))

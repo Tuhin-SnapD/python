@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import math
 from decimal import Decimal, DecimalException, InvalidOperation
 
 _EXPONENTS = {
@@ -48,7 +49,16 @@ def parse_quantity(quantity: str | int | float | Decimal) -> Decimal:
     Raises:
     ValueError on invalid or unknown input
     """
-    if isinstance(quantity, (int, float, Decimal)):
+    # One branch per type, as in `format_quantity()`: a bool is not a number
+    # here, and a float has to go through its shortest decimal form, because
+    # Decimal(0.3) is the binary fraction 0.2999999999999999888977697537.
+    if isinstance(quantity, bool):
+        raise ValueError("Invalid number format: {}".format(quantity))
+    if isinstance(quantity, float):
+        if not math.isfinite(quantity):
+            raise ValueError("Invalid number format: {}".format(quantity))
+        return Decimal(str(quantity)).normalize()
+    if isinstance(quantity, (int, Decimal)):
         val = Decimal(quantity)
         if not val.is_finite():
             raise ValueError("Invalid number format: {}".format(quantity))
